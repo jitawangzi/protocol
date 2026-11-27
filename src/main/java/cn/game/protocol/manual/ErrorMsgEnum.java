@@ -179,6 +179,12 @@ public enum ErrorMsgEnum {
 	PVEVP_No_Player(452, "大圣擂台挑战玩家错误"),
 	PVEVP_Season_Over(453, "大圣擂台赛季结束"),
 	GVE_START_FAIL(454, "GVEPVE开始失败"),
+	cross_world_boss_killed(455, "跨服世界Boss已被击杀"),
+	cross_world_boss_not_killer(456, "非跨服世界Boss最后一击击杀者"),
+	cross_guild_war_guild_locked(457, "本期已锁定参战宗门，不可在新宗门继续参与"),
+	cross_guild_war_stronghold_invalid(458, "非法的跨服宗门争霸据点ID"),
+	cross_guild_war_no_locked_guild(459, "未锁定参赛宗门或尚未参战，不可领取宗门奖励"),
+	// 预留 460 给后续扩展
 	max_error_id(999, "占位错误码");
 
 	/** id */

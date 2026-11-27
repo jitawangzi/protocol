@@ -209,6 +209,8 @@ public enum OpType{
 	GuildGVEPVETicket(307, "GVEPVE门票"),
 	GemXilian(308, "宝石洗炼"),
 	GemGache(309, "宝石抽奖"),
+	CrossWorldBoss(310, "跨服世界Boss"),
+	CrossGuildWar(311, "跨服宗门争霸"),
 	PressureTest(888, "压力测试"),
 	None(999, "未定义"),;
 

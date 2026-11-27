@@ -309,3 +309,256 @@ message FundPassSignReceiveResponse_11000306{
 }
 
 //==================================30天活动登录通行证===============================
+
+// ================================== 跨服世界Boss (11000401~1100040a，预留 1100040b~11000420 扩展，预留 11000501~11000520 给 CrossGuildWar) ==================================
+
+// 跨服世界Boss伤害排行条目（禁止使用裸 map，直接封装固定结构）
+message CrossWorldBossRankEntry {
+  int32 rank = 1;         // 排名（从 1 开始）
+  int64 playerId = 2;     // 玩家 ID
+  string playerName = 3;  // 玩家昵称
+  string serverId = 4;    // 所属逻辑区服 ID
+  int64 damage = 5;       // 本期累计伤害
+}
+
+// 1. 查询跨服世界Boss活动详情
+message ActivityCrossWorldBossInfoRequest_11000401 {
+  int32 activityId = 1;   // 活动 ID（默认 51）
+}
+
+message ActivityCrossWorldBossInfoResponse_11000402 {
+  int32 activityId = 1;                 // 活动 ID
+  string scopeKey = 2;                  // 所属战区键（如 group_1）
+  int64 crossActivityUid = 3;           // 跨服 Boss 实例唯一 UID
+  int32 state = 4;                      // 活动状态（对应 ActivityState：2=START, 3=CLOSE）
+  int64 maxHp = 5;                      // Boss 最大血量
+  int64 currentHp = 6;                  // Boss 当前血量
+  int64 totalDamage = 7;                // 战区全服累计伤害
+  bool killed = 8;                      // Boss 是否已被击杀
+  int64 killerPlayerId = 9;             // 最后一击击杀者 ID（未击杀为 0）
+  string killerName = 10;               // 击杀者昵称
+  string killerServerId = 11;           // 击杀者所属区服 ID
+  int64 killTime = 12;                  // 击杀时间戳（毫秒）
+  bool killRewardClaimed = 13;          // 最后一击击杀奖励是否已领取/发奖
+  repeated int32 unlockedMilestoneIds = 14; // 战区已解锁里程碑 ID 列表
+  repeated int32 claimedMilestoneIds = 15;  // 本人已领取里程碑 ID 列表
+  int32 dailyUsedCount = 16;            // 今日已使用挑战次数
+  int32 dailyBoughtCount = 17;          // 今日已购买额外次数
+  int32 remainingTimes = 18;            // 今日剩余可用挑战次数
+  int64 myTotalDamage = 19;             // 本人本期累计伤害
+  int32 myRank = 20;                    // 本人当前战区排名（未上榜为 0）
+  int64 endTime = 21;                   // 攻打期结束时间戳（毫秒）
+  int64 destroyTime = 22;               // 活动彻底销毁时间戳（毫秒）
+}
+
+// 2. 发起攻打跨服世界Boss
+message ActivityCrossWorldBossAttackRequest_11000403 {
+  int32 activityId = 1;   // 活动 ID（默认 51）
+  int64 damage = 2;       // 本次上报战斗伤害（须 >0 且 <= maxSingleDamage）
+}
+
+message ActivityCrossWorldBossAttackResponse_11000404 {
+  int32 activityId = 1;                 // 活动 ID
+  int64 actualDamage = 2;               // 实际有效扣血量
+  int64 remainingHp = 3;                // 攻打后 Boss 剩余血量
+  int64 maxHp = 4;                      // Boss 最大血量
+  bool killed = 5;                      // Boss 当前是否已击杀
+  bool isKillShot = 6;                  // 本次是否为唯一最后一击
+  int64 myTotalDamage = 7;              // 本人更新后累计伤害
+  int32 myRank = 8;                     // 本人更新后排名
+  int32 dailyUsedCount = 9;             // 更新后今日已用次数
+  int32 remainingTimes = 10;            // 更新后今日剩余次数
+  repeated int32 unlockedMilestoneIds = 11; // 战区最新已解锁里程碑 ID 列表
+  repeated RewardInfo killRewards = 12; // 仅当 isKillShot=true 且当场发奖成功时返回击杀奖励
+}
+
+// 3. 领取跨服世界Boss奖励（阶段里程碑奖 或 断线兜底补领最后一击奖）
+message ActivityCrossWorldBossRewardRequest_11000405 {
+  int32 activityId = 1;   // 活动 ID（默认 51）
+  int32 rewardType = 2;   // 奖励类型：1=战区血量阶段里程碑奖，2=最后一击击杀奖（断线兜底补领）
+  int32 milestoneId = 3;  // 里程碑 ID（rewardType=1 时必填 >=1；rewardType=2 时填 0）
+}
+
+message ActivityCrossWorldBossRewardResponse_11000406 {
+  int32 activityId = 1;                 // 活动 ID
+  int32 rewardType = 2;                 // 领取的奖励类型（1 或 2）
+  int32 milestoneId = 3;                // 领取的里程碑 ID（rewardType=2 时为 0）
+  repeated RewardInfo rewards = 4;      // 显式发放的奖励明细
+  repeated int32 claimedMilestoneIds = 5; // 最新已领取里程碑 ID 列表
+  bool killRewardClaimed = 6;           // 最新击杀奖领取状态
+}
+
+// 4. 购买今日额外挑战次数（货币扣除通过 GoodsUpdatePush_55003501 推送）
+message ActivityCrossWorldBossBuyCountRequest_11000407 {
+  int32 activityId = 1;   // 活动 ID（默认 51）
+}
+
+message ActivityCrossWorldBossBuyCountResponse_11000408 {
+  int32 activityId = 1;       // 活动 ID
+  int32 dailyBoughtCount = 2; // 更新后今日已购买次数
+  int32 remainingTimes = 3;   // 更新后今日剩余可用挑战次数
+}
+
+// 5. 分页查询本战区伤害排行榜
+message ActivityCrossWorldBossRankRequest_11000409 {
+  int32 activityId = 1;   // 活动 ID（默认 51）
+  int32 page = 2;         // 页码（从 1 开始）
+  int32 pageSize = 3;     // 每页条数（1 ~ 100）
+}
+
+message ActivityCrossWorldBossRankResponse_1100040a {
+  int32 activityId = 1;                     // 活动 ID
+  int32 totalCount = 2;                     // 上榜总人数
+  int32 page = 3;                           // 当前页码
+  int32 pageSize = 4;                       // 每页条数
+  repeated CrossWorldBossRankEntry entries = 5; // 排行条目列表
+  CrossWorldBossRankEntry myRankEntry = 6;  // 本人排名信息（未参与则 rank=0, damage=0）
+}
+
+// ================================== 跨服宗门争霸 (11000501~1100050c，预留 1100050d~11000520 扩展；紧接 CrossWorldBoss 11000401~1100040a 尾部追加) ==================================
+
+// 据点实时状态信息（禁止裸 map，封装命名结构；静态名称/门槛/霸主加分由客户端按 strongholdId 查 ActivityCrossGuildWar 配置表）
+message CrossGuildWarStrongholdInfo {
+  int32 strongholdId = 1;          // 据点 ID（如 1/2/3）
+  int64 ownerGuildId = 2;          // 当前霸主宗门 ID（无人占领为 0）
+  string ownerGuildName = 3;       // 当前霸主宗门名称（无人占领为空串）
+  int32 ownerGuildIcon = 4;        // 当前霸主宗门图标（无人占领为 0）
+  string ownerGuildServerId = 5;   // 当前霸主宗门区服 ID（无人占领为空串）
+  int64 ownerScore = 6;            // 当前霸主在该据点的累计积分（无人占领为 0）
+  int64 myGuildScore = 7;          // 本宗门/锁定宗门在该据点的累计积分（未参战/未打为 0）
+}
+
+// 战区宗门榜条目
+message CrossGuildWarGuildRankEntry {
+  int32 rank = 1;                  // 排名（从 1 开始，未上榜为 0）
+  int64 guildId = 2;               // 宗门 ID
+  string guildName = 3;            // 宗门名称
+  int32 guildIcon = 4;             // 宗门图标
+  string guildServerId = 5;        // 宗门所属区服 ID
+  int64 baseScore = 6;             // 宗门累计基础战功
+  int64 strongholdBonusScore = 7;  // 终场据点霸主加分之和（START 期为 0）
+  int64 totalScore = 8;            // 宗门总战功（baseScore + strongholdBonusScore）
+  int32 ownedStrongholdCount = 9;  // 占领据点数量
+}
+
+// 宗门内成员贡献榜条目
+message CrossGuildWarMemberRankEntry {
+  int32 rank = 1;                  // 宗门内贡献排名（从 1 开始，未上榜为 0）
+  int64 playerId = 2;              // 玩家 ID
+  string playerName = 3;           // 玩家昵称
+  string serverId = 4;             // 所属逻辑区服 ID
+  int64 score = 5;                 // 本期在该锁定宗门的累计战功
+}
+
+// 1. 查询跨服宗门争霸详情
+message ActivityCrossGuildWarInfoRequest_11000501 {
+  int32 activityId = 1;            // 活动 ID（默认 52）
+}
+
+message ActivityCrossGuildWarInfoResponse_11000502 {
+  int32 activityId = 1;                              // 活动 ID
+  string scopeKey = 2;                               // 所属战区键（如 group_1）
+  int64 crossActivityUid = 3;                        // 跨服争霸实例 UID
+  int32 state = 4;                                   // 活动状态（2=START, 3=CLOSE）
+  int64 lockedGuildId = 5;                           // 本期已锁定参战宗门 ID（未锁定为 0）
+  int64 currentGuildId = 6;                          // 当前所属宗门 ID（无宗门为 0）
+  int64 myScore = 7;                                 // 本人本期累计战功
+  int32 dailyUsedCount = 8;                          // 今日已用出征次数
+  int32 dailyBoughtCount = 9;                        // 今日已购额外次数
+  int32 remainingTimes = 10;                         // 今日剩余可用出征次数
+  repeated CrossGuildWarStrongholdInfo strongholds = 11; // 全部据点实时状态列表
+  CrossGuildWarGuildRankEntry myGuildSummary = 12;   // 本宗门/锁定宗门概要与排名
+  repeated int32 unlockedPersonalMilestoneIds = 13;  // 个人已达标里程碑 ID 列表
+  repeated int32 claimedPersonalMilestoneIds = 14;   // 个人已领取里程碑 ID 列表
+  repeated int32 unlockedGuildMilestoneIds = 15;     // 锁定宗门已达标里程碑 ID 列表
+  repeated int32 claimedGuildMilestoneIds = 16;      // 锁定宗门已领取里程碑 ID 列表
+  int64 endTime = 17;                                // 争霸期结束时间戳（毫秒）
+  int64 destroyTime = 18;                            // 活动彻底销毁时间戳（毫秒）
+}
+
+// 2. 发起据点出征攻打
+message ActivityCrossGuildWarAttackRequest_11000503 {
+  int32 activityId = 1;            // 活动 ID（默认 52）
+  int32 strongholdId = 2;          // 目标据点 ID
+  int64 score = 3;                 // 本次上报战功（须 >0 且 <= maxSingleScore）
+}
+
+message ActivityCrossGuildWarAttackResponse_11000504 {
+  int32 activityId = 1;                              // 活动 ID
+  int64 effectiveScore = 2;                          // 本次有效战功
+  int64 myScore = 3;                                 // 更新后个人累计战功
+  int64 lockedGuildId = 4;                           // 本期锁定宗门 ID
+  int64 guildTotalScore = 5;                         // 更新后宗门总战功
+  int32 guildRank = 6;                               // 更新后宗门战区排名
+  int32 strongholdId = 7;                            // 攻打的据点 ID
+  int64 guildStrongholdScore = 8;                    // 本宗门在该据点最新累计分
+  int64 ownerGuildId = 9;                            // 该据点最新霸主宗门 ID
+  string ownerGuildName = 10;                        // 该据点最新霸主宗门名称
+  int64 ownerScore = 11;                             // 该据点最新霸主积分
+  bool captured = 12;                                // 本次是否首次占领或夺取霸主易主
+  int32 dailyUsedCount = 13;                         // 更新后今日已用出征次数
+  int32 remainingTimes = 14;                         // 更新后今日剩余出征次数
+  repeated int32 unlockedPersonalMilestoneIds = 15;  // 个人最新已达标里程碑 ID 列表
+  repeated int32 unlockedGuildMilestoneIds = 16;     // 锁定宗门最新已达标里程碑 ID 列表
+}
+
+// 3. 领取阶段奖励（1=个人战功目标奖，2=锁定宗门战功阶段奖）
+message ActivityCrossGuildWarRewardRequest_11000505 {
+  int32 activityId = 1;            // 活动 ID（默认 52）
+  int32 rewardType = 2;            // 奖励类型：1=个人战功目标奖，2=宗门战功阶段奖
+  int32 milestoneId = 3;           // 里程碑档位 ID（从 1 开始）
+}
+
+message ActivityCrossGuildWarRewardResponse_11000506 {
+  int32 activityId = 1;                              // 活动 ID
+  int32 rewardType = 2;                              // 领取的奖励类型（1 或 2）
+  int32 milestoneId = 3;                             // 领取的里程碑 ID
+  repeated RewardInfo rewards = 4;                   // 显式发放的奖励明细
+  repeated int32 claimedPersonalMilestoneIds = 5;    // 个人最新已领里程碑 ID 列表
+  repeated int32 claimedGuildMilestoneIds = 6;       // 宗门最新已领里程碑 ID 列表
+}
+
+// 4. 购买今日额外出征次数（货币扣除走隐式 GoodsUpdatePush_55003501）
+message ActivityCrossGuildWarBuyCountRequest_11000507 {
+  int32 activityId = 1;            // 活动 ID（默认 52）
+}
+
+message ActivityCrossGuildWarBuyCountResponse_11000508 {
+  int32 activityId = 1;            // 活动 ID
+  int32 dailyBoughtCount = 2;      // 更新后今日已购买次数
+  int32 remainingTimes = 3;        // 更新后今日剩余可用出征次数
+}
+
+// 5. 分页查询战区宗门排行榜
+message ActivityCrossGuildWarGuildRankRequest_11000509 {
+  int32 activityId = 1;            // 活动 ID（默认 52）
+  int32 page = 2;                  // 页码（从 1 开始）
+  int32 pageSize = 3;              // 每页条数（1 ~ 100）
+}
+
+message ActivityCrossGuildWarGuildRankResponse_1100050a {
+  int32 activityId = 1;                              // 活动 ID
+  int32 totalCount = 2;                              // 上榜宗门总数
+  int32 page = 3;                                    // 当前页码
+  int32 pageSize = 4;                                // 每页条数
+  repeated CrossGuildWarGuildRankEntry entries = 5;  // 宗门排行分页列表
+  CrossGuildWarGuildRankEntry myGuildEntry = 6;      // 本锁定宗门/当前宗门条目
+}
+
+// 6. 分页查询指定宗门成员战功贡献榜
+message ActivityCrossGuildWarMemberRankRequest_1100050b {
+  int32 activityId = 1;            // 活动 ID（默认 52）
+  int64 guildId = 2;               // 目标宗门 ID（传 0 默认查本人锁定宗门或当前宗门）
+  int32 page = 3;                  // 页码（从 1 开始）
+  int32 pageSize = 4;              // 每页条数（1 ~ 100）
+}
+
+message ActivityCrossGuildWarMemberRankResponse_1100050c {
+  int32 activityId = 1;                              // 活动 ID
+  int64 guildId = 2;                                 // 实际查询的宗门 ID
+  int32 totalCount = 3;                              // 宗门内参战锁定成员总数
+  int32 page = 4;                                    // 当前页码
+  int32 pageSize = 5;                                // 每页条数
+  repeated CrossGuildWarMemberRankEntry entries = 6; // 成员贡献排行分页列表
+  CrossGuildWarMemberRankEntry myMemberEntry = 7;    // 本人在该宗门的贡献排名条目
+}
