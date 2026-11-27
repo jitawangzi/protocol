@@ -183,7 +183,7 @@ message NotifyAddGlobalGmMailResponse_7d000061{
 }
 // GM  删除全局gm邮件 请求
 message NotifyDelGlobalGmMailRequest_7d000062{
-	int32 delGmMailId = 1;
+	int64 delGmMailId = 1;
 }
 // GM  删除全局gm邮件 响应
 message NotifyDelGlobalGmMailResponse_7d000063{
