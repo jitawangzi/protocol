@@ -211,6 +211,7 @@ public enum OpType{
 	GemGache(309, "宝石抽奖"),
 	CrossWorldBoss(310, "跨服世界Boss"),
 	CrossGuildWar(311, "跨服宗门争霸"),
+	CrossMine(312, "跨服矿脉争夺"),
 	PressureTest(888, "压力测试"),
 	None(999, "未定义"),;
 

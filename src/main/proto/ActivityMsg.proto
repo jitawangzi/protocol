@@ -562,3 +562,127 @@ message ActivityCrossGuildWarMemberRankResponse_1100050c {
   repeated CrossGuildWarMemberRankEntry entries = 6; // 成员贡献排行分页列表
   CrossGuildWarMemberRankEntry myMemberEntry = 7;    // 本人在该宗门的贡献排名条目
 }
+
+// ================================== 跨服矿脉争夺 (11000601~11000620) ==================================
+
+// 矿脉节点动态状态（静态属性由客户端按 mineId 查 ActivityCrossMine 表）
+message CrossMineNodeInfo {
+  int32 mineId = 1;           // 矿脉节点 ID
+  int64 ownerPlayerId = 2;    // 当前占领者玩家 ID（0 表示无主）
+  string ownerName = 3;       // 当前占领者昵称
+  string ownerServerId = 4;   // 当前占领者逻辑区服 ID
+  int64 ownerPower = 5;       // 当前占领者战力快照
+  int64 occupyTime = 6;       // 占领开始时间戳（毫秒）
+  int64 lastSettleTime = 7;   // 上次结算时间戳（毫秒）
+  int64 protectEndTime = 8;   // 保护期截止时间戳（毫秒）
+  int64 pendingOutput = 9;    // 当前尚未收获的已累积产出数量（仅展示参考）
+}
+
+// 矿脉战报条目
+message CrossMineBattleLogEntry {
+  int64 time = 1;             // 战斗时间戳（毫秒）
+  int32 mineId = 2;           // 矿脉 ID
+  int64 attackerId = 3;       // 攻方玩家 ID
+  string attackerName = 4;    // 攻方昵称
+  int64 defenderId = 5;       // 守方玩家 ID（0 表示守军）
+  string defenderName = 6;    // 守方昵称
+  bool success = 7;           // 攻方是否抢占成功
+  int64 plunderAmount = 8;    // 攻方本次掠夺数量
+}
+
+// 矿脉采集积分排行条目
+message CrossMineRankEntry {
+  int32 rank = 1;             // 排名（从 1 开始）
+  int64 playerId = 2;         // 玩家 ID
+  string playerName = 3;      // 玩家昵称
+  string serverId = 4;        // 所属逻辑区服 ID
+  int64 score = 5;            // 本期累计采集积分
+}
+
+// 1. 查询跨服矿脉争夺详情
+message ActivityCrossMineInfoRequest_11000601 {
+  int32 activityId = 1;       // 活动 ID（默认 53）
+}
+
+message ActivityCrossMineInfoResponse_11000602 {
+  int32 activityId = 1;               // 活动 ID
+  string scopeKey = 2;                // 所属战区键
+  int64 crossActivityUid = 3;         // 跨服活动实例 UID
+  int32 state = 4;                    // 活动状态（2=START, 3=CLOSE）
+  int32 myMineId = 5;                 // 本人当前占领矿脉 ID（0 表示未占领）
+  int32 dailyUsedCount = 6;           // 今日已用挑战次数
+  int32 dailyBoughtCount = 7;         // 今日已购额外次数
+  int32 remainingTimes = 8;           // 今日剩余可用次数
+  int64 myTotalScore = 9;             // 本人本期累计采集积分
+  int32 myRank = 10;                  // 本人当前战区排名（0 表示未上榜）
+  int64 endTime = 11;                 // 争夺期结束时间戳（毫秒）
+  int64 destroyTime = 12;             // 活动销毁时间戳（毫秒）
+  repeated CrossMineNodeInfo nodes = 13; // 战区全量矿脉动态状态列表
+}
+
+// 2. 发起挑战/抢占矿脉
+message ActivityCrossMineChallengeRequest_11000603 {
+  int32 activityId = 1;       // 活动 ID（默认 53）
+  int32 mineId = 2;           // 目标矿脉 ID
+}
+
+message ActivityCrossMineChallengeResponse_11000604 {
+  int32 activityId = 1;               // 活动 ID
+  int32 mineId = 2;                   // 目标矿脉 ID
+  bool success = 3;                   // 是否抢占成功
+  int32 remainingTimes = 4;           // 扣次后今日剩余可用次数
+  int64 myTotalScore = 5;             // 本人最新累计采集积分
+  CrossMineNodeInfo node = 6;         // 挑战后目标矿脉最新状态
+  repeated RewardInfo rewards = 7;    // 抢占成功掠夺获得的显式奖励
+}
+
+// 3. 主动收获矿脉产出或撤离矿脉
+message ActivityCrossMineClaimRequest_11000605 {
+  int32 activityId = 1;       // 活动 ID（默认 53）
+  int32 actionType = 2;       // 1=收获当前产出, 2=结算并主动撤离
+}
+
+message ActivityCrossMineClaimResponse_11000606 {
+  int32 activityId = 1;               // 活动 ID
+  int32 actionType = 2;               // 执行动作类型
+  int32 currentMineId = 3;            // 操作后本人当前占领矿脉 ID（撤离或期满为 0）
+  int64 myTotalScore = 4;             // 本人最新累计采集积分
+  repeated RewardInfo rewards = 5;    // 本次领取到的显式奖励
+}
+
+// 4. 购买额外挑战次数（扣费走隐式 GoodsUpdatePush_55003501）
+message ActivityCrossMineBuyCountRequest_11000607 {
+  int32 activityId = 1;       // 活动 ID（默认 53）
+}
+
+message ActivityCrossMineBuyCountResponse_11000608 {
+  int32 activityId = 1;       // 活动 ID
+  int32 dailyBoughtCount = 2; // 今日累计已购次数
+  int32 remainingTimes = 3;   // 购买后今日剩余可用次数
+}
+
+// 5. 查询战区矿脉战报
+message ActivityCrossMineBattleLogRequest_11000609 {
+  int32 activityId = 1;       // 活动 ID（默认 53）
+}
+
+message ActivityCrossMineBattleLogResponse_1100060a {
+  int32 activityId = 1;                      // 活动 ID
+  repeated CrossMineBattleLogEntry logs = 2; // 最近战报列表（按时间倒序）
+}
+
+// 6. 分页查询战区采集积分榜
+message ActivityCrossMineRankRequest_1100060b {
+  int32 activityId = 1;       // 活动 ID（默认 53）
+  int32 page = 2;             // 页码（从 1 开始）
+  int32 pageSize = 3;         // 每页条数（1 ~ 100）
+}
+
+message ActivityCrossMineRankResponse_1100060c {
+  int32 activityId = 1;                 // 活动 ID
+  int32 totalCount = 2;                 // 上榜总人数
+  int32 page = 3;                       // 当前页码
+  int32 pageSize = 4;                   // 每页条数
+  repeated CrossMineRankEntry entries = 5; // 排行分页条目
+  CrossMineRankEntry myEntry = 6;          // 本人排行条目
+}

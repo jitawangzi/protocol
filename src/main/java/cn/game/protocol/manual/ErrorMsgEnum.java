@@ -185,6 +185,11 @@ public enum ErrorMsgEnum {
 	cross_guild_war_stronghold_invalid(458, "非法的跨服宗门争霸据点ID"),
 	cross_guild_war_no_locked_guild(459, "未锁定参赛宗门或尚未参战，不可领取宗门奖励"),
 	// 预留 460 给后续扩展
+	cross_mine_node_invalid(461, "非法的跨服矿脉节点ID"),
+	cross_mine_already_owner(462, "当前已是该矿脉的占领者"),
+	cross_mine_protected(463, "矿脉处于保护期内，暂不可争夺"),
+	cross_mine_not_owner(464, "非该矿脉占领者，无法执行此操作"),
+	cross_mine_no_pending_reward(465, "暂无可领取的矿脉收益"),
 	max_error_id(999, "占位错误码");
 
 	/** id */
